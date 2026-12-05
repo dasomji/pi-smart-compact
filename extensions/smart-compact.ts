@@ -222,7 +222,7 @@ async function executeSmartCompact(
   params: { handoff?: unknown },
   ctx: ExtensionContext,
   runtimeState: SmartCompactRuntimeState,
-): Promise<AgentToolResult<unknown>> {
+): Promise<AgentToolResult<undefined>> {
   const rawHandoff = params?.handoff;
   const handoff = typeof rawHandoff === "string" ? rawHandoff.trim() : "";
 
@@ -278,12 +278,13 @@ async function executeSmartCompact(
   return toolResult("Smart compaction has started. No further action is needed until the continuation after compaction.", true);
 }
 
-function toolResult(text: string, terminate: boolean, isError = false): AgentToolResult<unknown> {
+function toolResult(text: string, terminate: boolean, isError = false): AgentToolResult<undefined> {
   return {
     content: [{ type: "text", text }],
+    details: undefined,
     isError,
     terminate,
-  } as unknown as AgentToolResult<unknown>;
+  };
 }
 
 function buildSmartCompactionSummary(handoff: string): string {
