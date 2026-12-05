@@ -1,6 +1,6 @@
 {
   "name": "@wienerberliner/pi-smart-compact",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "smart cooperative compaction extension for pi agents and subagents.",
   "license": "MIT",
   "type": "module",
@@ -28,9 +28,10 @@
     "typebox": "*"
   },
   "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "typebox": "^1.1.38",
     "typescript": "^5.8.3",
-    "vitest": "^3.2.4",
-    "typebox": "^1.1.38"
+    "vitest": "^3.2.4"
   },
   "publishConfig": {
     "access": "public"

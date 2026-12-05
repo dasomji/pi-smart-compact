@@ -132,6 +132,8 @@ Manual or native Pi compaction without a pending smart handoff behaves normally.
 
 ## Development
 
+Development and CI use Pi `1.8.0`, pinned as a dev dependency. The runtime peer remains `*` because this extension uses APIs supported by older hosts. Update your separately installed Pi host to `1.8.0` or newer for the patched `cross-spawn` dependency (Windows argument injection); updating this extension alone does not update the host.
+
 ```sh
 npm test
 npm run typecheck
