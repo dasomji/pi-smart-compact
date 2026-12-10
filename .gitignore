@@ -1,3 +1,8 @@
 node_modules/
 .pi/git/
 .pi/npm/
+
+# Local verification output
+.kitchen/
+*.tgz
+__pycache__/

@@ -21,7 +21,10 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:fast": "node scripts/check.mjs fast",
+    "check:full": "node scripts/check.mjs full",
+    "hooks:install": "node scripts/install-hooks.mjs"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
@@ -29,6 +32,9 @@
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.8.0",
+    "@typescript-eslint/parser": "8.75.0",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
     "typebox": "^1.1.38",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
@@ -39,5 +45,10 @@
   "files": [
     "extensions",
     "src"
-  ]
+  ],
+  "kitchen": {
+    "tests": [
+      "test"
+    ]
+  }
 }

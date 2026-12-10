@@ -1,4 +1,4 @@
-import { ESCALATION_INTERVAL_TOKENS } from "./constants.js";
+import { ESCALATION_INTERVAL_TOKENS } from './constants.js';
 
 export interface EscalationBandInput {
   tokens: number | null | undefined;
@@ -30,6 +30,9 @@ export function calculateEscalationBand({
   return Math.floor((tokens - boundaryTokens) / intervalTokens);
 }
 
-export function isHigherEscalationBand(band: number | undefined, highestSentBand: number): band is number {
+export function isHigherEscalationBand(
+  band: number | undefined,
+  highestSentBand: number,
+): band is number {
   return band !== undefined && Number.isInteger(band) && band > highestSentBand;
 }

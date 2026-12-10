@@ -9,9 +9,5 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": [
-    "extensions/**/*.ts",
-    "src/**/*.ts",
-    "tests/**/*.ts"
-  ]
+  "include": ["extensions/**/*.ts", "src/**/*.ts", "tests/**/*.ts"]
 }

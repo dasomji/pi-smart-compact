@@ -2,7 +2,7 @@ export interface PendingSmartCompactionState {
   id: string;
   handoff: string;
   startedAt: number;
-  status: "pending" | "expired";
+  status: 'pending' | 'expired';
 }
 
 export interface SmartCompactRuntimeState {
@@ -21,7 +21,10 @@ export function resetEscalationState(state: SmartCompactRuntimeState): void {
   state.activeBoundaryTokens = undefined;
 }
 
-export function syncEscalationBoundary(state: SmartCompactRuntimeState, boundaryTokens: number): void {
+export function syncEscalationBoundary(
+  state: SmartCompactRuntimeState,
+  boundaryTokens: number,
+): void {
   if (state.activeBoundaryTokens !== boundaryTokens) {
     state.highestEscalationBandSent = -1;
     state.activeBoundaryTokens = boundaryTokens;
@@ -32,8 +35,12 @@ export function markEscalationBandSent(state: SmartCompactRuntimeState, band: nu
   state.highestEscalationBandSent = band;
 }
 
-export function getPendingSmartCompaction(state: SmartCompactRuntimeState): PendingSmartCompactionState | undefined {
-  return state.pendingSmartCompaction?.status === "pending" ? state.pendingSmartCompaction : undefined;
+export function getPendingSmartCompaction(
+  state: SmartCompactRuntimeState,
+): PendingSmartCompactionState | undefined {
+  return state.pendingSmartCompaction?.status === 'pending'
+    ? state.pendingSmartCompaction
+    : undefined;
 }
 
 export function beginPendingSmartCompaction(
@@ -48,7 +55,7 @@ export function beginPendingSmartCompaction(
     id: `smart-compact-${state.nextPendingSmartCompactionId}`,
     handoff,
     startedAt: Date.now(),
-    status: "pending",
+    status: 'pending',
   };
   state.nextPendingSmartCompactionId += 1;
   state.pendingSmartCompaction = pending;
@@ -61,7 +68,7 @@ export function expirePendingSmartCompaction(state: SmartCompactRuntimeState, id
     return;
   }
 
-  pending.status = "expired";
+  pending.status = 'expired';
   state.pendingSmartCompaction = undefined;
 }
 

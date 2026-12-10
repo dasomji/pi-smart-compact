@@ -5,20 +5,24 @@ import type {
   ExtensionCommandContext,
   ExtensionContext,
   SessionBeforeCompactEvent,
-} from "@earendil-works/pi-coding-agent";
-import { Type } from "typebox";
+} from '@earendil-works/pi-coding-agent';
+import { Type } from 'typebox';
 
-import { createSmartBoundaryConfig, type SmartBoundaryConfigStore } from "../src/config.js";
-import { SMART_BOUNDARY_COMMAND_NAME, SMART_COMPACT_COMMAND_NAME, SMART_COMPACT_TOOL_NAME } from "../src/constants.js";
-import { calculateEscalationBand, isHigherEscalationBand } from "../src/escalation.js";
+import { createSmartBoundaryConfig, type SmartBoundaryConfigStore } from '../src/config.js';
+import {
+  SMART_BOUNDARY_COMMAND_NAME,
+  SMART_COMPACT_COMMAND_NAME,
+  SMART_COMPACT_TOOL_NAME,
+} from '../src/constants.js';
+import { calculateEscalationBand, isHigherEscalationBand } from '../src/escalation.js';
 import {
   buildEscalationPrompt,
   buildManualSmartCompactRequestPrompt,
   SMART_COMPACT_HANDOFF_GUIDANCE,
   SMART_COMPACT_PROMPT_GUIDELINES,
   SMART_COMPACT_PROMPT_SNIPPET,
-} from "../src/prompts.js";
-import { parseSmartBoundaryInput } from "../src/smart-boundary-parser.js";
+} from '../src/prompts.js';
+import { parseSmartBoundaryInput } from '../src/smart-boundary-parser.js';
 import {
   beginPendingSmartCompaction,
   clearPendingSmartCompaction,
@@ -30,7 +34,7 @@ import {
   syncEscalationBoundary,
   type PendingSmartCompactionState,
   type SmartCompactRuntimeState,
-} from "../src/smart-compact-state.js";
+} from '../src/smart-compact-state.js';
 
 type SmartBeforeCompactResult = {
   compaction: {
@@ -45,11 +49,11 @@ export default function smartCompactExtension(pi: ExtensionAPI) {
   const config = createSmartBoundaryConfig();
   const runtimeState = createSmartCompactRuntimeState();
 
-  pi.on("session_start", () => {
+  pi.on('session_start', () => {
     resetEscalationState(runtimeState);
   });
 
-  pi.on("turn_end", async (_event, ctx) => {
+  pi.on('turn_end', async (_event, ctx) => {
     await monitorContextUsage(pi, ctx, config, runtimeState);
   });
 
@@ -58,33 +62,35 @@ export default function smartCompactExtension(pi: ExtensionAPI) {
   registerSmartCompactionHooks(pi, runtimeState);
 
   pi.registerCommand(SMART_BOUNDARY_COMMAND_NAME, {
-    description: "Show, set, or reset the global smart compaction token boundary.",
+    description: 'Show, set, or reset the global smart compaction token boundary.',
     handler: async (args: string, ctx: ExtensionCommandContext): Promise<void> => {
       const parsed = parseSmartBoundaryInput(args);
 
       if (!parsed.ok) {
-        return notify(ctx, parsed.message, "error") as unknown as void;
+        return notify(ctx, parsed.message, 'error') as unknown as void;
       }
 
-      if (parsed.action === "show") {
+      if (parsed.action === 'show') {
         const current = await config.read();
         return notify(
           ctx,
-          describeCurrentBoundary(current.tokens, current.source === "default", current.warning),
-          current.warning ? "warning" : "info",
+          describeCurrentBoundary(current.tokens, current.source === 'default', current.warning),
+          current.warning ? 'warning' : 'info',
         ) as unknown as void;
       }
 
-      if (parsed.action === "reset") {
+      if (parsed.action === 'reset') {
         const current = await config.reset();
         resetEscalationState(runtimeState);
         const resetFeedback = notify(
           ctx,
           `Smart boundary reset to the default ${formatTokens(current.tokens)}.`,
-          current.warning ? "warning" : "info",
+          current.warning ? 'warning' : 'info',
         );
-        const warningFeedback = current.warning ? notify(ctx, current.warning, "warning") : undefined;
-        const fallback = [resetFeedback, warningFeedback].filter(Boolean).join("\n") || undefined;
+        const warningFeedback = current.warning
+          ? notify(ctx, current.warning, 'warning')
+          : undefined;
+        const fallback = [resetFeedback, warningFeedback].filter(Boolean).join('\n') || undefined;
         return fallback as unknown as void;
       }
 
@@ -97,13 +103,13 @@ export default function smartCompactExtension(pi: ExtensionAPI) {
 
 function registerSmartCompactCommand(pi: ExtensionAPI): void {
   pi.registerCommand(SMART_COMPACT_COMMAND_NAME, {
-    description: "Request cooperative smart compaction with an agent-authored handoff.",
+    description: 'Request cooperative smart compaction with an agent-authored handoff.',
     handler: async (args: string, ctx: ExtensionCommandContext): Promise<void> => {
       if (args.trim()) {
         return notify(
           ctx,
-          "Run /smart-compact without handoff text. The active agent must author the handoff from its current context and then call smart_compact.",
-          "error",
+          'Run /smart-compact without handoff text. The active agent must author the handoff from its current context and then call smart_compact.',
+          'error',
         ) as unknown as void;
       }
 
@@ -111,24 +117,31 @@ function registerSmartCompactCommand(pi: ExtensionAPI): void {
         await sendManualSmartCompactRequest(pi, ctx);
         return notify(
           ctx,
-          "Smart compaction requested. The agent has been asked to stop at the next safe boundary, write a handoff, and call smart_compact.",
+          'Smart compaction requested. The agent has been asked to stop at the next safe boundary, write a handoff, and call smart_compact.',
         ) as unknown as void;
       } catch (error) {
-        return notify(ctx, `Smart compaction request could not be sent: ${errorMessage(error)}`, "error") as unknown as void;
+        return notify(
+          ctx,
+          `Smart compaction request could not be sent: ${errorMessage(error)}`,
+          'error',
+        ) as unknown as void;
       }
     },
   });
 }
 
-async function sendManualSmartCompactRequest(pi: ExtensionAPI, ctx: ExtensionCommandContext): Promise<void> {
+async function sendManualSmartCompactRequest(
+  pi: ExtensionAPI,
+  ctx: ExtensionCommandContext,
+): Promise<void> {
   const message = buildManualSmartCompactRequestPrompt();
-  const options = shouldDeliverCommandMessageAsSteer(ctx) ? { deliverAs: "steer" as const } : {};
+  const options = shouldDeliverCommandMessageAsSteer(ctx) ? { deliverAs: 'steer' as const } : {};
   await Promise.resolve(pi.sendUserMessage(message, options));
 }
 
 function shouldDeliverCommandMessageAsSteer(ctx: ExtensionCommandContext): boolean {
   try {
-    return typeof ctx.isIdle === "function" ? !ctx.isIdle() : false;
+    return typeof ctx.isIdle === 'function' ? !ctx.isIdle() : false;
   } catch {
     return false;
   }
@@ -137,13 +150,13 @@ function shouldDeliverCommandMessageAsSteer(ctx: ExtensionCommandContext): boole
 function registerSmartCompactTool(pi: ExtensionAPI, runtimeState: SmartCompactRuntimeState): void {
   pi.registerTool({
     name: SMART_COMPACT_TOOL_NAME,
-    label: "Smart compact",
+    label: 'Smart compact',
     description: [
-      "Submit an agent-authored handoff and start same-session smart compaction.",
-      "Use this when the smart compaction boundary asks you to compact after a safe stopping point.",
+      'Submit an agent-authored handoff and start same-session smart compaction.',
+      'Use this when the smart compaction boundary asks you to compact after a safe stopping point.',
       `The handoff must include ${SMART_COMPACT_HANDOFF_GUIDANCE}.`,
-      "Call smart_compact alone as the final action/only tool call for the current mini-phase; do not do more work until continuation.",
-    ].join("\n"),
+      'Call smart_compact alone as the final action/only tool call for the current mini-phase; do not do more work until continuation.',
+    ].join('\n'),
     promptSnippet: SMART_COMPACT_PROMPT_SNIPPET,
     promptGuidelines: SMART_COMPACT_PROMPT_GUIDELINES,
     parameters: Type.Object(
@@ -155,15 +168,18 @@ function registerSmartCompactTool(pi: ExtensionAPI, runtimeState: SmartCompactRu
       },
       { additionalProperties: false },
     ),
-    executionMode: "sequential",
+    executionMode: 'sequential',
     execute: async (_toolCallId, params, _signal, _onUpdate, ctx) => {
       return executeSmartCompact(pi, params as { handoff?: unknown }, ctx, runtimeState);
     },
   });
 }
 
-function registerSmartCompactionHooks(pi: ExtensionAPI, runtimeState: SmartCompactRuntimeState): void {
-  pi.on("session_before_compact", async (event, ctx) => {
+function registerSmartCompactionHooks(
+  pi: ExtensionAPI,
+  runtimeState: SmartCompactRuntimeState,
+): void {
+  pi.on('session_before_compact', async (event, ctx) => {
     return prepareSmartCompactionSummary(event, ctx, runtimeState);
   });
 }
@@ -181,7 +197,11 @@ function prepareSmartCompactionSummary(
   const preparation = event.preparation;
   if (event.signal?.aborted || !isValidCompactionPreparation(preparation)) {
     expirePendingSmartCompaction(runtimeState, pending.id);
-    notifyIfAvailable(ctx, "Smart compaction could not safely customize the compaction summary; falling back to Pi default compaction.", "warning");
+    notifyIfAvailable(
+      ctx,
+      'Smart compaction could not safely customize the compaction summary; falling back to Pi default compaction.',
+      'warning',
+    );
     return undefined;
   }
 
@@ -210,10 +230,14 @@ async function continueAfterSmartCompaction(
   resetEscalationState(runtimeState);
 
   try {
-    await Promise.resolve(pi.sendUserMessage("continue", { deliverAs: "followUp" }));
-    notifyIfAvailable(ctx, "Smart compaction completed. Continuing the same session.");
+    await Promise.resolve(pi.sendUserMessage('continue', { deliverAs: 'followUp' }));
+    notifyIfAvailable(ctx, 'Smart compaction completed. Continuing the same session.');
   } catch (error) {
-    notifyIfAvailable(ctx, `Smart compaction completed, but automatic continuation could not be sent: ${errorMessage(error)}`, "error");
+    notifyIfAvailable(
+      ctx,
+      `Smart compaction completed, but automatic continuation could not be sent: ${errorMessage(error)}`,
+      'error',
+    );
   }
 }
 
@@ -224,16 +248,20 @@ async function executeSmartCompact(
   runtimeState: SmartCompactRuntimeState,
 ): Promise<AgentToolResult<undefined>> {
   const rawHandoff = params?.handoff;
-  const handoff = typeof rawHandoff === "string" ? rawHandoff.trim() : "";
+  const handoff = typeof rawHandoff === 'string' ? rawHandoff.trim() : '';
 
   if (!handoff) {
-    return toolResult("smart_compact requires a non-empty handoff. Write the handoff text before retrying.", false, true);
+    return toolResult(
+      'smart_compact requires a non-empty handoff. Write the handoff text before retrying.',
+      false,
+      true,
+    );
   }
 
   const existingPending = getPendingSmartCompaction(runtimeState);
   if (existingPending) {
     return toolResult(
-      "Smart compaction is already pending/in progress. Do not overwrite the handoff; wait for compaction or retry only after it fails.",
+      'Smart compaction is already pending/in progress. Do not overwrite the handoff; wait for compaction or retry only after it fails.',
       true,
     );
   }
@@ -241,7 +269,7 @@ async function executeSmartCompact(
   const pending = beginPendingSmartCompaction(runtimeState, handoff);
   if (!pending) {
     return toolResult(
-      "Smart compaction is already pending/in progress. Do not overwrite the handoff; wait for compaction or retry only after it fails.",
+      'Smart compaction is already pending/in progress. Do not overwrite the handoff; wait for compaction or retry only after it fails.',
       true,
     );
   }
@@ -254,7 +282,7 @@ async function executeSmartCompact(
     onError: (error) => {
       callbackError = error;
       expirePendingSmartCompaction(runtimeState, pending.id);
-      notifyIfAvailable(ctx, `Smart compaction failed: ${errorMessage(error)}`, "error");
+      notifyIfAvailable(ctx, `Smart compaction failed: ${errorMessage(error)}`, 'error');
     },
   };
 
@@ -262,8 +290,12 @@ async function executeSmartCompact(
     ctx.compact(compactOptions);
   } catch (error) {
     expirePendingSmartCompaction(runtimeState, pending.id);
-    notifyIfAvailable(ctx, `Smart compaction could not start: ${errorMessage(error)}`, "error");
-    return toolResult(`Smart compaction could not start: ${errorMessage(error)}. The pending handoff was cleared so you can retry.`, false, true);
+    notifyIfAvailable(ctx, `Smart compaction could not start: ${errorMessage(error)}`, 'error');
+    return toolResult(
+      `Smart compaction could not start: ${errorMessage(error)}. The pending handoff was cleared so you can retry.`,
+      false,
+      true,
+    );
   }
 
   if (callbackError) {
@@ -274,13 +306,16 @@ async function executeSmartCompact(
     );
   }
 
-  notifyIfAvailable(ctx, "Smart compaction started. The pending handoff has been saved.");
-  return toolResult("Smart compaction has started. No further action is needed until the continuation after compaction.", true);
+  notifyIfAvailable(ctx, 'Smart compaction started. The pending handoff has been saved.');
+  return toolResult(
+    'Smart compaction has started. No further action is needed until the continuation after compaction.',
+    true,
+  );
 }
 
 function toolResult(text: string, terminate: boolean, isError = false): AgentToolResult<undefined> {
   return {
-    content: [{ type: "text", text }],
+    content: [{ type: 'text', text }],
     details: undefined,
     isError,
     terminate,
@@ -289,16 +324,18 @@ function toolResult(text: string, terminate: boolean, isError = false): AgentToo
 
 function buildSmartCompactionSummary(handoff: string): string {
   return [
-    "Smart compaction summary from pi-smart-compact (`smart_compact`).",
-    "The following handoff was authored by the agent at a cooperative same-session compaction boundary.",
-    "",
+    'Smart compaction summary from pi-smart-compact (`smart_compact`).',
+    'The following handoff was authored by the agent at a cooperative same-session compaction boundary.',
+    '',
     handoff,
-  ].join("\n");
+  ].join('\n');
 }
 
-function buildSmartCompactionDetails(pending: PendingSmartCompactionState): Record<string, unknown> {
+function buildSmartCompactionDetails(
+  pending: PendingSmartCompactionState,
+): Record<string, unknown> {
   return {
-    source: "pi-smart-compact",
+    source: 'pi-smart-compact',
     tool: SMART_COMPACT_TOOL_NAME,
     smartCompactionId: pending.id,
     smart_compact: {
@@ -308,11 +345,13 @@ function buildSmartCompactionDetails(pending: PendingSmartCompactionState): Reco
   };
 }
 
-function isValidCompactionPreparation(preparation: SessionBeforeCompactEvent["preparation"] | undefined): preparation is SessionBeforeCompactEvent["preparation"] {
+function isValidCompactionPreparation(
+  preparation: SessionBeforeCompactEvent['preparation'] | undefined,
+): preparation is SessionBeforeCompactEvent['preparation'] {
   return (
-    typeof preparation?.firstKeptEntryId === "string" &&
+    typeof preparation?.firstKeptEntryId === 'string' &&
     preparation.firstKeptEntryId.length > 0 &&
-    typeof preparation.tokensBefore === "number" &&
+    typeof preparation.tokensBefore === 'number' &&
     Number.isFinite(preparation.tokensBefore)
   );
 }
@@ -328,7 +367,11 @@ async function monitorContextUsage(
   try {
     usage = ctx.getContextUsage();
   } catch (error) {
-    notifyIfAvailable(ctx, `Smart compact monitoring could not read context usage: ${errorMessage(error)}`, "warning");
+    notifyIfAvailable(
+      ctx,
+      `Smart compact monitoring could not read context usage: ${errorMessage(error)}`,
+      'warning',
+    );
     return;
   }
 
@@ -341,7 +384,11 @@ async function monitorContextUsage(
   try {
     boundaryTokens = (await config.read()).tokens;
   } catch (error) {
-    notifyIfAvailable(ctx, `Smart compact monitoring could not read boundary config: ${errorMessage(error)}`, "warning");
+    notifyIfAvailable(
+      ctx,
+      `Smart compact monitoring could not read boundary config: ${errorMessage(error)}`,
+      'warning',
+    );
     return;
   }
 
@@ -354,17 +401,21 @@ async function monitorContextUsage(
   const message = buildEscalationPrompt({ tokens, boundaryTokens, band });
 
   try {
-    await Promise.resolve(pi.sendUserMessage(message, { deliverAs: "steer" }));
+    await Promise.resolve(pi.sendUserMessage(message, { deliverAs: 'steer' }));
     markEscalationBandSent(runtimeState, band);
   } catch (error) {
-    notifyIfAvailable(ctx, `Smart compact monitoring could not deliver steering warning: ${errorMessage(error)}`, "warning");
+    notifyIfAvailable(
+      ctx,
+      `Smart compact monitoring could not deliver steering warning: ${errorMessage(error)}`,
+      'warning',
+    );
   }
 }
 
 function notifyIfAvailable(
   ctx: ExtensionContext,
   message: string,
-  level: "info" | "warning" | "error" = "info",
+  level: 'info' | 'warning' | 'error' = 'info',
 ): void {
   if (ctx.hasUI === false) {
     return;
@@ -378,17 +429,21 @@ function notifyIfAvailable(
 }
 
 function describeCurrentBoundary(tokens: number, isDefault: boolean, warning?: string): string {
-  const prefix = isDefault ? "Current smart boundary is the default" : "Current smart boundary is";
+  const prefix = isDefault ? 'Current smart boundary is the default' : 'Current smart boundary is';
   const message = `${prefix} ${formatTokens(tokens)}.`;
   return warning ? `${message}\nWarning: ${warning}` : message;
 }
 
 function formatTokens(tokens: number): string {
-  return `${tokens.toLocaleString("en-US")} tokens`;
+  return `${tokens.toLocaleString('en-US')} tokens`;
 }
 
-function notify(ctx: ExtensionCommandContext, message: string, level: "info" | "warning" | "error" = "info"): string | undefined {
-  if (typeof ctx.ui?.notify === "function") {
+function notify(
+  ctx: ExtensionCommandContext,
+  message: string,
+  level: 'info' | 'warning' | 'error' = 'info',
+): string | undefined {
+  if (typeof ctx.ui?.notify === 'function') {
     ctx.ui.notify(message, level);
     return undefined;
   }
