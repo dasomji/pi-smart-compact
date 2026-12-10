@@ -28,6 +28,8 @@ pi install ./
 pi install /absolute/path/to/pi-smart-compact
 ```
 
+Update your separately installed Pi host to `1.8.0` or newer for the patched `cross-spawn` dependency (Windows argument injection); updating this extension alone does not update the host. See `package.json#devDependencies`.
+
 ## Trigger `/smart-compact`
 
 Enforcement: `extensions/smart-compact.ts#registerSmartCompactCommand`.
