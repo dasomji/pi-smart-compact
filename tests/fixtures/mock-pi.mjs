@@ -32,20 +32,20 @@ export function createMockPi() {
     // These APIs are intentionally tracked as forbidden for pi-smart-compact's
     // same-session contract. Tests can assert the array remains empty.
     async newSession(...args) {
-      state.replacementSessionCalls.push({ api: "newSession", args });
+      state.replacementSessionCalls.push({ api: 'newSession', args });
     },
     async fork(...args) {
-      state.replacementSessionCalls.push({ api: "fork", args });
+      state.replacementSessionCalls.push({ api: 'fork', args });
     },
     async switchSession(...args) {
-      state.replacementSessionCalls.push({ api: "switchSession", args });
+      state.replacementSessionCalls.push({ api: 'switchSession', args });
     },
   };
 
   function createContext(overrides = {}) {
     const ctx = {
       ui: {
-        notify(message, level = "info") {
+        notify(message, level = 'info') {
           state.notifications.push({ message, level });
         },
       },

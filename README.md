@@ -4,15 +4,9 @@
 
 Instead of imposing a hard cutoff, the extension watches context usage, sends visible boundary warnings, asks the active agent to finish the current atomic task, save important state, write its own handoff, and call the `smart_compact` tool. That handoff becomes the same-session compaction summary, then the extension sends one automatic `continue` so work resumes without creating a replacement session.
 
-> Status: published on npm. Version `0.1.2` includes the core extension behavior covered by mocked Pi API tests. See [`docs/manual-testing.md`](docs/manual-testing.md) for real-session verification.
+> Status: local protocol behavior is exercised by `tests/escalation.test.mjs#describe`, `tests/compaction-hook.test.mjs#describe` and `tests/subagent-safety.test.mjs#describe`. Real-model compliance remains a manual coverage limit; see [manual verification](docs/agents/manual-testing.md).
 
 ## Installation
-
-Install version `0.1.2` from npm:
-
-```sh
-pi install npm:@wienerberliner/pi-smart-compact@0.1.2
-```
 
 To install the latest published version without pinning it:
 
@@ -29,12 +23,16 @@ pi install https://github.com/dasomji/pi-smart-compact.git
 Install from a local checkout while developing:
 
 ```sh
-pi install ../pi-smart-compact
+pi install ./
 # or
 pi install /absolute/path/to/pi-smart-compact
 ```
 
+Update your separately installed Pi host to `1.8.0` or newer for the patched `cross-spawn` dependency (Windows argument injection); updating this extension alone does not update the host. See `package.json#devDependencies`.
+
 ## Trigger `/smart-compact`
+
+Enforcement: `extensions/smart-compact.ts#registerSmartCompactCommand`.
 
 Use `/smart-compact` to manually request cooperative smart compaction. It asks the active agent to finish the current atomic task, write an agent-authored handoff from its current context, and call `smart_compact` at the next safe boundary.
 
@@ -45,6 +43,8 @@ Use `/smart-compact` to manually request cooperative smart compaction. It asks t
 Do not pass handoff text to this command. The handoff must be written by the active agent because it has the currently relevant working context.
 
 ## Configure `/smart-boundary`
+
+Enforcement: `src/constants.ts#DEFAULT_SMART_BOUNDARY_TOKENS`, `src/constants.ts#ESCALATION_INTERVAL_TOKENS`, `src/config.ts#resolveSmartBoundaryConfigPath`, `src/smart-boundary-parser.ts#parseSmartBoundaryInput`.
 
 The default smart boundary is `100k` tokens (`100,000`). Warnings escalate every additional `20k` tokens. The setting is global for this package and applies to main agents and subagents.
 
@@ -68,6 +68,8 @@ Set the boundary using `k` shorthand or a plain positive whole-number token coun
 Reset to the default `100k` boundary.
 
 ## Agent workflow
+
+Enforcement: `extensions/smart-compact.ts#monitorContextUsage`, `src/prompts.ts#buildEscalationPrompt`, `src/prompts.ts#SMART_COMPACT_PROMPT_GUIDELINES`, `extensions/smart-compact.ts#executeSmartCompact`, `extensions/smart-compact.ts#prepareSmartCompactionSummary`, `extensions/smart-compact.ts#continueAfterSmartCompaction`.
 
 When usage crosses the configured boundary, pi-smart-compact sends a visible steering warning. Later warnings become firmer at each `20k` escalation band, but the extension still does not force compaction.
 
@@ -105,6 +107,8 @@ After `smart_compact` starts compaction, the pending handoff is used by the `ses
 
 ## Subagent tool access
 
+Limitation: child tool exposure is controlled by the external agent runtime. These acceptance steps require a separately authorised child-agent run. The fallback instruction is enforced in `src/prompts.ts#SMART_COMPACT_PROMPT_GUIDELINES`.
+
 Subagents can use smart compaction only when `smart_compact` is present in that child agent's toolset. Boundary warnings may still reach a child that cannot call the tool; in that case the child should use the fallback above and return a final handoff-style response.
 
 Before relying on smart compaction for a long-running subagent, the parent/orchestrating agent should check the selected child agent configuration:
@@ -117,6 +121,8 @@ Before relying on smart compaction for a long-running subagent, the parent/orche
 Child agents can also self-check at a boundary: if `smart_compact` appears in their available tools, they should call it after the safe stopping point; if it is absent, they should produce the handoff-style final response instead.
 
 ## Failure, cancel, and native compaction behavior
+
+Protocol enforcement: `tests/compaction-hook.test.mjs#describe`, `tests/smart-compact-tool.test.mjs#describe`, `tests/subagent-safety.test.mjs#describe`.
 
 If smart compaction fails to start, errors, is cancelled, or cannot safely customize the summary, the pending stale handoff is cleared/expired. A later manual/native compaction is not overridden by that stale handoff, no automatic `continue` is sent for the failed flow, and the agent or user may retry explicitly by calling `smart_compact` again with a fresh handoff.
 
@@ -132,14 +138,14 @@ Manual or native Pi compaction without a pending smart handoff behaves normally.
 
 ## Development
 
-Development and CI use Pi `1.8.0`, pinned as a dev dependency. The runtime peer remains `*` because this extension uses APIs supported by older hosts. Update your separately installed Pi host to `1.8.0` or newer for the patched `cross-spawn` dependency (Windows argument injection); updating this extension alone does not update the host.
+Use [development](docs/agents/development.md) and [verification](docs/agents/verify.md). Dependency requirements are defined in `package.json#devDependencies` and `package.json#peerDependencies`; host compatibility is not established by mocks alone.
 
 ```sh
 npm test
 npm run typecheck
 ```
 
-See [`docs/prd.md`](docs/prd.md) for product requirements and [`docs/manual-testing.md`](docs/manual-testing.md) for manual verification.
+Rationale: [cooperative compaction](docs/adr/0001-cooperative-same-session-compaction.md). Acceptance: [manual verification](docs/agents/manual-testing.md).
 
 ## Publishing
 

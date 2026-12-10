@@ -2,14 +2,18 @@
 
 Use this guide to verify `pi-smart-compact` in a real Pi session after the automated tests pass. The guide intentionally uses a deliberately low boundary so the full warning, handoff, compaction, and continuation path can be exercised without filling a real 100k-token context.
 
+Enforcement: `extensions/smart-compact.ts#monitorContextUsage`, `extensions/smart-compact.ts#executeSmartCompact`, `extensions/smart-compact.ts#prepareSmartCompactionSummary`, `extensions/smart-compact.ts#continueAfterSmartCompaction`. Local protocol tests: `tests/escalation.test.mjs#describe`, `tests/compaction-hook.test.mjs#describe`, `tests/subagent-safety.test.mjs#describe`.
+
 ## Setup
+
+Use a disposable Pi profile and set PI_SMART_COMPACT_CONFIG_PATH to a unique file outside every checkout (`src/config.ts#resolveSmartBoundaryConfigPath`). Restore the original environment when finished; reset only the disposable configuration.
 
 Install the package from npm, GitHub, or from a local checkout:
 
 ```sh
 pi install npm:@wienerberliner/pi-smart-compact
 pi install https://github.com/dasomji/pi-smart-compact.git
-pi install ../pi-smart-compact
+pi install ./
 ```
 
 Confirm and adjust the public command:
@@ -42,6 +46,8 @@ Reset when finished:
 
 ## What to verify
 
+Public command/tool names and handoff shape: `src/prompts.ts#SMART_COMPACT_HANDOFF_ITEMS`, `extensions/smart-compact.ts#registerSmartCompactCommand`, `extensions/smart-compact.ts#registerSmartCompactTool`.
+
 The public names are `/smart-boundary` for user configuration, `/smart-compact` for manually requesting the cooperative flow, and `smart_compact` for the agent-authored handoff tool.
 
 To test the manual command, run `/smart-compact` in an active session and verify it sends a visible user message instructing the agent to finish the current atomic task, prepare a handoff from its current context, and call `smart_compact`. Also verify `/smart-compact <handoff text>` is rejected: user-supplied handoff text must not start compaction because the active agent must author the handoff.
@@ -71,6 +77,8 @@ Next steps:
 For substantial analysis, review, or debugging findings, verify the agent saves a concise report or notes artifact when practical and includes its path in the handoff. If `smart_compact` is unavailable in the active toolset, the expected fallback is a final handoff-style response with the same fields.
 
 ## Subagent tool-access checks
+
+Limitation: actual child tool exposure belongs to the external agent runtime. These are acceptance steps for an explicitly authorised child-agent run, not permission to launch agents during a docs/tooling change. Prompt fallback enforcement: `src/prompts.ts#SMART_COMPACT_PROMPT_GUIDELINES`.
 
 Subagents can use smart compaction only if `smart_compact` is available in that child agent's toolset. A child may still receive the boundary warning even when it cannot call the tool.
 
@@ -118,6 +126,8 @@ Expected behavior:
 - Manual compaction and native Pi auto-compaction without a pending smart handoff should remain unchanged.
 
 ## Limitations to check and explain
+
+Cooperative prompting: `src/prompts.ts#buildEscalationPrompt`; global configuration: `src/config.ts#resolveSmartBoundaryConfigPath`; same-session behavior: `tests/subagent-safety.test.mjs#describe`.
 
 - The extension does not force compaction; it only warns and escalates cooperatively.
 - Agent compliance is cooperative and not guaranteed; an agent may ignore warnings until native Pi compaction happens.
