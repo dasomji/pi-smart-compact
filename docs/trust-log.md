@@ -17,3 +17,12 @@
 - Scope: this migration PR; users' runtime logins, keys, configuration and output. Phase applies only to Daniel's developer/CI secrets, if any.
 - Rule: none.
 - Link: https://github.com/dasomji/pi-smart-compact/pull/5
+
+## 2026-12-14 · Merge #6 (weekly dependency update) under R1
+
+- Case: weekly dependency PR #6 changes only version entries in `package.json` and the matching `package-lock.json` entries: devDependencies only: eslint 10.16.0 → 10.17.0, prettier 3.10.2 → 3.10.3, typebox ^1.4.9, typescript ^5.9.3, vitest 3.2.6 → 3.2.7 (patch/minor). Git installs from main run with dev dependencies omitted, so there is no runtime effect. Cross-family consequence check (Claude Opus): agree.
+- Proposal: audit run 2026-12-14; merge once CI is green on the exact head carrying this entry.
+- Decision: rule R1 (dependency PRs, level 3) in the installed register, kitchen release 9d0f05a2ae.
+- Scope: this PR only; squash merge after green CI on the head; an exact revert is covered on failure.
+- Rule: R1.
+- Link: https://github.com/dasomji/pi-smart-compact/pull/6
