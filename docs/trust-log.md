@@ -26,3 +26,12 @@
 - Scope: this PR only; squash merge after green CI on the head; an exact revert is covered on failure.
 - Rule: R1.
 - Link: https://github.com/dasomji/pi-smart-compact/pull/6
+
+## 2026-12-21 · Merge #7 (weekly dependency update) under R1
+
+- Case: weekly dependency PR #7 changes only dev dependencies in `package.json` and `package-lock.json`: `@typescript-eslint/parser` 8.75.0 → 8.76.0 and `typebox` 1.4.9 → 1.4.10 (a peer for users, who keep their host's copy). Undone by an exact revert; nothing deploys on merge.
+- Proposal: audit run 2026-12-21; cross-family consequence check (Claude Opus): agree, covered.
+- Decision: rule R1 (dependency PRs, level 3) in the installed register, kitchen release 9d0f05a2ae.
+- Scope: this PR only; squash merge after green CI on the exact head carrying this entry; an exact revert is covered on failure.
+- Rule: R1.
+- Link: https://github.com/dasomji/pi-smart-compact/pull/7
