@@ -16,12 +16,10 @@ Install with `npm run hooks:install` (`scripts/install-hooks.mjs#marker`). `scri
 
 ## Manual host check and coverage limits
 
-Follow the retained manual guide in docs/agents/manual-testing.md using isolated external configuration. It covers main-agent and explicitly authorised child-agent scenarios, failure/cancellation and later native compaction. Mocks do not prove model obedience, actual child tool exposure or the host lifecycle; this adoption launches no agents or paid model calls.
+Follow the [manual guide](manual-testing.md#setup) using isolated external configuration. It covers main-agent and explicitly authorised child-agent scenarios, failure/cancellation and later native compaction. Mocks do not prove model obedience, actual child tool exposure or the host lifecycle. Live verification requires an explicitly authorised Pi session.
 
-Limitation: a live Pi host/network journey is manual and is not claimed by this tooling/docs adoption. Web/device journeys, database migration, app-login seeding and web-service boot are inapplicable to this in-process extension. No no-op journey command was added.
+Limitation: a live Pi host/network journey is manual and is not covered by automated checks. Web/device journeys, database migration, app-login seeding and web-service boot are inapplicable to this in-process extension.
 
-## Contract applicability: S1 and D2
+## Runtime ownership
 
-Daniel's decisions 10+11, "Nutzer-Sache, n.a.", apply to this package. Runtime logins, keys, configuration and generated output belong to the user; S1 and D2 are not applicable to that user-owned state (`src/config.ts#resolveSmartBoundaryConfigPath`). Isolate manual development runs from real user state.
-
-No Daniel-owned developer/CI secrets are required by the checked-in tooling. Publishing uses npm OIDC trusted publishing (`.github/workflows/publish.yml#publish`, `.github/workflows/publish.yml#permissions`), without a stored npm token. There is therefore no S1 Phase linkage requirement for this migration. This does not claim that users' credentials or existing output were inspected or migrated.
+Follow the [runtime ownership decision](../out-of-scope/managed-runtime-state.md#repository-managed-runtime-state) and isolate manual development runs from real user state. Limitation: these checks do not inspect or migrate user credentials or existing output.

@@ -2,7 +2,13 @@
 
 Kitchen contract: v5
 
-Read [development](docs/agents/development.md) for checkout setup and [verification](docs/agents/verify.md) for checks and coverage limits. Shared terms are in [GLOSSARY.md](GLOSSARY.md); decisions and boundaries are under docs.
+- Setting up a checkout: [development](docs/agents/development.md#development).
+- Choosing automated checks: [verification toolbox](docs/agents/verify.md#verification-toolbox).
+- Testing a live Pi session: [manual setup](docs/agents/manual-testing.md#setup).
+- Assessing host coverage: [coverage limits](docs/agents/verify.md#manual-host-check-and-coverage-limits).
+- Understanding shared terms: [glossary](GLOSSARY.md#glossary).
+- Changing compaction coordination: [decision and rationale](docs/adr/0001-cooperative-same-session-compaction.md#0001--cooperative-same-session-compaction).
+- Considering replacement sessions: [boundaries](docs/out-of-scope/replacement-and-forced-flows.md#replacement-sessions-and-forced-compaction).
 
 <!-- BEGIN PLANE PROJECT -->
 
