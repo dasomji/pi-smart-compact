@@ -16,12 +16,10 @@ Install with `npm run hooks:install` (`scripts/install-hooks.mjs#marker`). `scri
 
 ## Manual host check and coverage limits
 
-Follow the [manual guide](manual-testing.md#setup) using isolated external configuration. It covers main-agent and explicitly authorised child-agent scenarios, failure/cancellation and later native compaction. Mocks do not prove model obedience, actual child tool exposure or the host lifecycle. Live verification requires an explicitly authorised Pi session..
+Follow the [manual guide](manual-testing.md#setup) using isolated external configuration. It covers main-agent and explicitly authorised child-agent scenarios, failure/cancellation and later native compaction. Mocks do not prove model obedience, actual child tool exposure or the host lifecycle. Live verification requires an explicitly authorised Pi session.
 
 Limitation: a live Pi host/network journey is manual and is not covered by automated checks. Web/device journeys, database migration, app-login seeding and web-service boot are inapplicable to this in-process extension.
 
-## Contract applicability: Phase and product storage
+## Runtime ownership
 
-Daniel decided that runtime logins, keys, configuration and generated output belong to the user; repository-managed Phase linkage and product storage do not apply to that user-owned state (`src/config.ts#resolveSmartBoundaryConfigPath`). Isolate manual development runs from real user state.
-
-No Daniel-owned developer/CI secrets are required by the checked-in tooling. Publishing uses npm OIDC trusted publishing (`.github/workflows/publish.yml#publish`, `.github/workflows/publish.yml#permissions`), without a stored npm token. Repository-managed Phase linkage is therefore not required. Limitation: these checks do not inspect or migrate user credentials or existing output.
+Follow the [runtime ownership decision](../out-of-scope/managed-runtime-state.md#repository-managed-runtime-state) and isolate manual development runs from real user state. Limitation: these checks do not inspect or migrate user credentials or existing output.
