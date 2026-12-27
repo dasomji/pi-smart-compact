@@ -1,6 +1,6 @@
 # Agent guide
 
-Kitchen contract: v5
+Kitchen contract: v6
 
 - Setting up a checkout: [development](docs/agents/development.md#development).
 - Choosing automated checks: [verification toolbox](docs/agents/verify.md#verification-toolbox).
